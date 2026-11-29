@@ -1,0 +1,10 @@
+--- a/build_gpl_fw.sh
++++ b/build_gpl_fw.sh
+@@ -59,6 +59,7 @@
+ 
+ unsquashfs -no -d ${SNAPDIR}/${TARGET}/rootfs ${SNAPDIR}/rootfs_1.0_armhf.snap
+ pushd ${SNAPDIR}/${TARGET}/rootfs
++/usr/bin/python3 "$PLATFORM_ROOT/stage_hosts.py" "$SNAPDIR/$TARGET/rootfs"
+ SIZE_KB=$(du -sk . | awk '{print $1}')
+ ROOTFS_SIZE_KB=$(( SIZE_KB * 12 / 10 ))  # add 20% headroom
+ fakeroot-sysv /bin/bash -c " \

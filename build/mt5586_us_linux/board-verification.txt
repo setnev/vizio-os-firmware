@@ -1,0 +1,100 @@
+MT5586L reference board build, verified 2026-11-29 UTC
+
+Vendor target mt5586_us_linux, make JOBS=2 kernel
+Exit code 0. The signed module outputs are in modules/ in the product directory.
+The development archive contains the final kernel and 126 signed ARM modules.
+All 127 regular files compared byte for byte to their source in the build output.
+The legacy kernel header CRC and the uncompressed payload CRC both passed.
+The verified configuration and reference device tree matched the preceding kernel build.
+The two kernel builds have different byte hashes. Use the kernel bundled with the modules.
+
+Archive size 15717073 bytes
+68f0d628c742235ded26bb4bf511a8c3ff3369b41a4f8d94571cba9ac2e830cd  board-development.tar.gz
+3d856d7574361ec5121e8f68aa85664dcd5929d90202fdcdd5a393fd366dec2e  kernel
+94f1cab8307aa089cd7265216133730676c9e7fc652f9fb6daf1987be3e6c0a3  Image
+dfb0f548eed858bbf9027a364e3bffe81561e38ace818c9cc22c8a9871af9fef  kernel.config
+f5a52288e126682b87d02df06bcb1e997be62cf5ba07c1287913a78b36bfb93a  mt5896-reference.dtb
+
+ABI and module imports
+The ELF header of every delivered module identifies ARM32. All 126 report
+5.15.167 SMP preempt mod_unload modversions ARMv7 p2v8, a PKCS#7 module
+signature, SHA-256 and the signer name Kernel Module Signing.
+The configuration enables CONFIG_MODULE_SIG_FORCE and CONFIG_MODVERSIONS.
+Signature metadata distinguishes these outputs from the unstripped ko/ staging
+files. An actual kernel acceptance check for the CEC driver follows below.
+
+The audit compares each strong undefined ELF symbol with built-in kernel exports
+from vmlinux.symvers and exports from all 126 delivered modules. It also compares
+the CRCs recorded by modprobe --show-modversions to the available exports.
+The pool includes alternative hardware variants. A match indicates a possible
+provider and does not prove that two drivers can operate together.
+dtv_driver.ko: 471 missing exported names, 8 imports with a provider but no recorded CRC.
+kdrv_platform.ko: 0 missing exported names, 2 imports with a provider but no recorded CRC.
+mhal-alsa_driver.ko: 0 missing exported names, 2 imports with a provider but no recorded CRC.
+mstar_fbdev_mi.ko: 48 missing exported names, 0 imports with a provider but no recorded CRC.
+mtk-module_thermal.ko: 2 missing exported names, 0 imports with a provider but no recorded CRC.
+pnl_cust.ko: 0 missing exported names, 3 imports with a provider but no recorded CRC.
+
+No recorded CRC mismatched every available provider. The missing framebuffer
+exports include MI_DISP_GetOutputTiming and MI_OSD_Init. A userspace library
+export cannot resolve a kernel module import. The vendor build log also reports
+unresolved symbols during modpost. Full names and per-module digests are in module-audit.json.
+
+Full-system QEMU test of the final board kernel and its signed CEC module
+QEMU ARM virt, 1.5 GiB RAM, no NIC or physical HDMI device. The emulator header
+used the final kernel payload with a virtual RAM address. A disposable copy of
+the development filesystem contained the original signed CEC module and a
+one-time test service. The guest requested a normal module load with flags 0 and
+checked /sys/module/mtk_pmu_cec. Serial evidence:
+
+[   55.785509][   T79] rpmsg bus driver register done (0)
+[   55.838733] check-cec[79]: CEC development module accepted and present in guest sysfs.
+[  OK  ] Finished Verify the signed CEC module in emulation.
+Startup finished in 39.361s (kernel) + 19.572s (userspace) = 58.933s.
+
+Framebuffer load test with the same signed CEC driver as a positive control
+A second boot used the final kernel, the byte-identical signed framebuffer
+driver from modules/, and the CEC test above. The kernel accepted the CEC
+module. It rejected the framebuffer module before probing any display hardware.
+The set of 48 names emitted by the running kernel matched all 48 missing exports
+in the static audit exactly. The public source includes the MI_OSD_Init declaration
+in misdk/mixed/mi/mi/modules/osd/primary/include/mi_osd.h. None of the final
+modules or built-in kernel exports provides the implementation. Serial evidence:
+
+[   59.343119] check-cec[75]: CEC development module accepted and present in guest sysfs.
+[   60.103050][   T77] mstar_fbdev_mi: Unknown symbol MI_OSD_Init (err -2)
+[   60.203434][   T77] mstar_fbdev_mi: Unknown symbol MI_DISP_GetOutputTiming (err -2)
+[   60.631207] check-fbdev[77]: Framebuffer module load result -1, errno 2
+Startup finished in 42.304s (kernel) + 20.666s (userspace) = 1min 2.971s.
+
+Alternate framebuffer driver in the signed board archive
+
+The file modules/mdrv-graphic.ko has 27 strong imports. All have an exported
+provider and a matching version in this build. The driver's Kbuild links the
+MT5896 graphics hardware implementation. The platform probe looks up MTK-fb
+and its memory-region, reads panel dimensions from the device tree, and
+registers a Linux framebuffer. This driver is distinct from mstar_fbdev_mi.ko.
+
+A disposable copy of the development filesystem booted on QEMU ARM virt with
+the matching final kernel. An ordinary module load accepted the signed driver.
+The virtual board lacks its hardware node. The kernel reported the following.
+
+[   45.883462][   T77] [FBDEV][mstar_fb_probe][602] can not find node MTK-fb
+[   45.883967][   T77] Mtk-fb: probe of Mtk-fb.0 failed with error -22
+[   45.990717] check-graphic[77]: mdrv_graphic present in sysfs: 1, fb0 present in sysfs: 0
+Startup finished in 33.352s (kernel) + 14.672s (userspace) = 48.024s.
+
+The compiled family DTB contains mtk-fbdev, compatible MTK-fb. Its memory-region
+points to MI_AN_RECOVERY_BUF, which has only a phandle in the bare reference DTB.
+I compiled each of the following stock Linux memory overlays from the release and
+applied it separately to an offline copy of the family DTB with fdtoverlay.
+
+mmap_mt5873_h1v1_linux_1g_iommu.dtso
+mmap_mt5873_h1v1_linux_1point5g_iommu.dtso
+mmap_mt5873_h1v1_linux_2g_iommu.dtso
+
+For all three merged DTBs, the framebuffer phandle resolved to the same 16 MiB
+region. The panel_info node still named the 8K60 reference panel. The board
+Makefile selects the MT5873 overlay family and names PCB m1v1. The tested overlays
+are labeled h1v1. None has been matched to the retail W4K43M-1030. No merged
+DTB was installed on the TV or added to the project artifacts.

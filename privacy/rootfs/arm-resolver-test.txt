@@ -1,0 +1,18 @@
+QEMU ARM Linux user-mode with the release toolchain loader and libc.
+getaddrinfo with explicit AF_INET or AF_INET6 and SOCK_STREAM.
+Private network namespace, chroot, UID 65534, nsswitch hosts: files.
+These results cover this resolver configuration.
+
+v4  tiles.springserve.com          127.0.0.1
+v6  tiles.springserve.com          ::1
+v4  control2.tvinteractive.tv      127.0.0.1
+v6  control2.tvinteractive.tv      ::1
+v4  tiles.springserve.com.         127.0.0.1
+v6  tiles.springserve.com.         ::1
+v4  CONTROL2.TVINTERACTIVE.TV.     127.0.0.1
+v6  CONTROL2.TVINTERACTIVE.TV.     ::1
+v4  firmware-control.invalid       192.0.2.76
+v6  firmware-control.invalid       2001:db8::76
+
+libc.so.6 SHA-256 61a20ee83b7d436ec653096496334f0abd80e39aca56021fba7b1772ed687123
+ld-linux-armhf.so.3 SHA-256 0a8f1ed95347c633937255eaa506b294a4070b34b23f199086ead42d6c91f245

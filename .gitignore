@@ -1,0 +1,17 @@
+# Vendor downloads and unpacked source trees
+*.utv
+/5586L_FUR9.2.tar.gz
+/source/5586L_FUR9.2/
+/source/libACR/
+/source/build-recipes/vizios/OSUpdater-README.md
+
+# Project build outputs distributed as GitHub pre-release assets
+/build/ViziOS.tar.gz
+/build/mt5586_us_linux/board-development.tar.gz
+/build/mt5586_us_linux/rootfs-development.ext2.gz
+/build/mt5586_us_linux/uImage
+
+# Temporary source builds and Python files
+/privacy/acr-build.*/
+__pycache__/
+*.pyc

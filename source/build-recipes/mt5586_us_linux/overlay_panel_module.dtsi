@@ -1,0 +1,52 @@
+/*
+ * Copyright (c) 2020 MediaTek Inc.
+ */
+
+&hw_info {
+	tgen_version = <PANEL_TGEN_VER>;
+	lpll_version = <PANEL_LPLL_VER>;
+	mod_version = <PANEL_MOD_VER>;
+	rcon_enable = <PANEL_RCON_EN>;
+	rcon_max = <PANEL_RCON_MAX>;
+	rcon_min = <PANEL_RCON_MIN>;
+	rcon_value = <PANEL_RCON_VAL>;
+	biascon_single_max = <PANEL_BIASCON_SINGLE_MAX>;
+	biascon_single_min = <PANEL_BIASCON_SINGLE_MIN>;
+	biascon_single_value = <PANEL_BIASCON_SINGLE_VAL>;
+	biascon_double_max = <PANEL_BIASCON_DOUBLE_MAX>;
+	biascon_double_min = <PANEL_BIASCON_DOUBLE_MIN>;
+	biascon_double_value = <PANEL_BIASCON_DOUBLE_VAL>;
+	rint_enable =<PANEL_RINT_EN>;
+	rint_max = <PANEL_RINT_MAX>;
+	rint_min = <PANEL_RINT_MIN>;
+	rint_value = <PANEL_RINT_VAL>;
+	pnl_lib_version = <PANEL_LIB_VER>;
+};
+
+
+&output_swing_info {
+			swing_usr_define = <PANEL_SWING_USR_DEF>;
+			common_swing = <PANEL_SWING_COMMON>;
+			swing_ctrl_lane = <PANEL_SWING_CTRL_LANE>;
+			swing_level = <PANEL_SWING_LEVEL>;
+};
+
+&output_pre_emphasis {
+			pe_usr_define = <PANEL_PRE_USR_DEF>;
+			common_pe = <PANEL_PRE_COMMON>;
+			pe_ctrl_lane = <PANEL_PRE_CTRL_LANE>;
+			pe_level = <PANEL_PRE_LEVEL>;
+};
+
+&spread_spectrum_info {
+			ssc_ctrl_en = <PANEL_SSC_EN>;
+			ssc_modulation = <PANEL_SSC_MODU>;
+			ssc_deviation = <PANEL_SSC_DEV>;
+};
+
+&usr_lane_order {
+			usr_define = <PANEL_USR_LANE_DEF>;
+			ctrl_lanes = <PANEL_USR_LANE_CTRL_LANE>;
+			laneorder = <PANEL_USR_LANE_ORDER>;
+			pn_swap = <PANEL_USR_LANE_PN_SWAP>;
+};

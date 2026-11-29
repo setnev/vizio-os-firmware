@@ -1,0 +1,7 @@
+symlink /init /lib/systemd/systemd
+mkdir /dev
+mkdir /proc
+mkdir /sys
+mkdir /run
+mkdir /tmp
+set_inode_field /tmp mode 041777

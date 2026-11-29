@@ -1,0 +1,255 @@
+architectures:
+- build-on: amd64
+  run-on: armhf
+base: core20
+confinement: strict
+description: 'It''s the root FS for the ViziOS
+
+  '
+grade: devel
+name: rootfs
+parts:
+  dmsetup:
+    after:
+    - libaio-headers
+    autotools-configure-parameters:
+    - --host=arm-linux-gnueabihf
+    - --disable-dependency-tracking
+    - ac_cv_func_malloc_0_nonnull=yes
+    - ac_cv_func_realloc_0_nonnull=yes
+    build-environment:
+    - LDFLAGS: '$LDFLAGS -Wl,-rpath-link,$SNAPCRAFT_STAGE/usr/lib -Wl,--undefined-version
+        -L$VIZIO_SYSROOT_DIR/usr/lib '
+    - CFLAGS: $CFLAGS -O2
+    - CC: arm-linux-gnueabihf-clang
+    - CXX: arm-linux-gnueabihf-clang++
+    override-pull: 'snapcraftctl pull
+
+      sed -e ''1s/^/default: device-mapper/'' -i Makefile.in
+
+      sed -E ''s/^(install: ).*/\1install_device-mapper/'' -i make.tmpl.in
+
+      '
+    plugin: autotools
+    source: external/dmsetup
+    source-checksum: sha256/747928235566155f7827e006a781210f39a70054214a09aa48ac163003a85fd1
+    source-type: local
+    stage:
+    - -usr/include
+    - -usr/share
+  dnsmasq:
+    build-environment:
+    - CC: arm-linux-gnueabihf-clang
+    - CFLAGS: $CFLAGS -Os -flto
+    - LD: arm-linux-gnueabihf-ld
+    - LDFLAGS: $LDFLAGS -O1 -S
+    organize:
+      usr/local/sbin: usr/bin
+    plugin: make
+    prime:
+    - usr/bin
+    - -usr/local/share/man
+    source: external/dnsmasq
+    source-type: local
+  e2fsprogs:
+    autotools-configure-parameters:
+    - --host=arm-linux-gnueabihf
+    - --prefix=/
+    - --disable-libblkid
+    build-environment:
+    - CC: arm-linux-gnueabihf-clang
+    - CFLAGS: $CFLAGS -O2
+    - PKG_CONFIG_PATH: $VIZIO_SYSROOT_DIR/usr/lib/pkgconfig
+    override-build: 'snapcraftctl build
+
+      rm $SNAPCRAFT_PART_INSTALL/sbin/mkfs.ext2
+
+      rm $SNAPCRAFT_PART_INSTALL/sbin/mkfs.ext3
+
+      rm $SNAPCRAFT_PART_INSTALL/sbin/mkfs.ext4
+
+      ln -s /sbin/mke2fs $SNAPCRAFT_PART_INSTALL/sbin/mkfs.ext2
+
+      ln -s /sbin/mke2fs $SNAPCRAFT_PART_INSTALL/sbin/mkfs.ext3
+
+      ln -s /sbin/mke2fs $SNAPCRAFT_PART_INSTALL/sbin/mkfs.ext4
+
+      '
+    plugin: autotools
+    prime:
+    - sbin/e2fsck
+    - sbin/mke2fs
+    - sbin/tune2fs
+    - sbin/mkfs.ext4
+    - sbin/mkfs.ext3
+    - sbin/mkfs.ext2
+    source: external/e2fsprogs
+    source-type: local
+    stage:
+    - -bin/chattr
+    - -bin/lsattr
+  inotify-tools:
+    autotools-configure-parameters:
+    - --host=arm-linux-gnueabihf
+    - --prefix=/usr
+    - --enable-doxygen=no
+    - --enable-static-binary
+    build-environment:
+    - CC: arm-linux-gnueabihf-clang
+    - CFLAGS: $CFLAGS -O2
+    plugin: autotools
+    source: external/inotify-tools
+    source-checksum: sha256/c5b018567814ea555d716f518b6e3ae243c733f7bd3e8585d81748a6da286f3c
+    source-type: local
+    stage:
+    - usr/bin
+  iproute2:
+    build-environment:
+    - PKG_CONFIG_LIBDIR: $VIZIO_SYSROOT_DIR/usr/lib/pkgconfig
+    make-parameters:
+    - CC=arm-linux-gnueabihf-clang
+    - SUBDIRS="lib ip"
+    organize:
+      sbin/: bin/
+    override-pull: 'snapcraftctl pull
+
+      patch -N -p0 -i ${SNAPCRAFT_PROJECT_DIR}/patch/iproute2/remove_depency_to_libitrpc.patch
+
+      '
+    plugin: make
+    source: external/iproute2
+    source-type: local
+    stage:
+    - bin/ip
+  iptables:
+    after:
+    - libmnl
+    - libnftnl
+    autotools-configure-parameters:
+    - --host=arm-linux-gnueabihf
+    - --prefix=/
+    build-environment:
+    - CC: arm-linux-gnueabihf-clang
+    - CXX: arm-linux-gnueabihf-clang++
+    - LD: arm-linux-gnueabihf-ld
+    - PKG_CONFIG_PATH: $PKG_CONFIG_PATH:$VIZIO_SYSROOT_DIR/usr/lib/pkgconfig
+    plugin: autotools
+    prime:
+    - -include
+    - -lib/pkgconfig
+    source: external/iptables
+    source-type: local
+  iw:
+    after:
+    - sysroot
+    build-environment:
+    - PKG_CONFIG_PATH: $VIZIO_SYSROOT_DIR/usr/lib/pkgconfig:$PKG_CONFIG_PATH
+    - CC: arm-linux-gnueabihf-clang
+    - CFLAGS: $CFLAGS -Os -flto
+    - LDFLAGS: $LDFLAGS -Wl,-rpath,$VIZIO_SYSROOT_DIR/usr/lib
+    organize:
+      usr/sbin/: usr/bin
+    plugin: make
+    prime:
+    - -usr/share/man
+    source: external/iw
+    source-type: local
+  libaio-headers:
+    organize:
+      src/libaio.h: usr/include/libaio.h
+    plugin: dump
+    prime:
+    - -*
+    source: external/libaio-headers
+    source-type: local
+    stage:
+    - usr/include/libaio.h
+  libmnl:
+    autotools-configure-parameters:
+    - --host=arm-linux-gnueabihf
+    - --prefix=/usr
+    build-environment:
+    - CC: arm-linux-gnueabihf-clang
+    - CXX: arm-linux-gnueabihf-clang++
+    plugin: autotools
+    prime:
+    - -usr/include
+    - -usr/lib/pkgconfig
+    source: external/libmnl
+    source-type: local
+    stage:
+    - -usr/lib/*.la
+  libnftnl:
+    after:
+    - libmnl
+    autotools-configure-parameters:
+    - --host=arm-linux-gnueabihf
+    - --prefix=/usr
+    build-environment:
+    - CC: arm-linux-gnueabihf-clang
+    - CXX: arm-linux-gnueabihf-clang++
+    - LDFLAGS: $LDFLAGS -Wl,--undefined-version
+    plugin: autotools
+    prime:
+    - -usr/include
+    - -usr/lib/pkgconfig
+    source: external/libnftnl
+    source-type: local
+  sysroot:
+    override-prime: "exclude_toolchain_files=(\n  \"lib/*.[ao]\"\n  \"lib/*.py\"\n\
+      \  \"lib/gcc-cross\"\n  \"bin/arm-linux-gnueabihf-*\"\n  \"bin/clang*\"\n  \"\
+      lib/clang*\"\n  \"lib/gconv\"\n  \"llvm-1*\"\n  \"include\"\n  \"usr/include\"\
+      \n  \"usr/share/man\"\n  \"usr/share/pkgconfig\"\n  \"usr/share/doc\"\n  \"\
+      etc/security\"\n  \"etc/udev\"\n  \"bin/llvm-ranlib\"\n  \"bin/llvm-nm\"\n \
+      \ \"bin/llvm-ar\"\n  \"bin/lld\"\n  \"lib/libBrokenLocale*\"\n  \"lib/libnss_nis*\"\
+      \n  \"lib/libpcprofile.so\"\n  \"lib/libmemusage.so\"\n  \"lib/libanl*\"\n \
+      \ \"lib/libnss_nisplus*\"\n  \"lib/audit\"\n  \"lib/libjemalloc*\"\n  \"lib/libthread_db*\"\
+      \n  \"lib/libnss_db*\"\n  \"lib/libnss_hesiod*\"\n)\nexclude_sysroot_files=(\n\
+      \  \"usr/lib/*.la\"\n  \"usr/lib/*.a\"\n  \"etc/sysconfig\"\n  \"etc/rc.d\"\n\
+      \  \"usr/lib/environment.d\"\n  \"etc/sestatus.conf\"\n  \"etc/pam.d\"\n  \"\
+      etc/systemd/sleep.conf\"\n  \"etc/environment\"\n  \"usr/lib/sysctl.d/README\"\
+      \n  \"usr/bin/gdbus-codegen\"\n  \"usr/lib/environment.d\"\n  \"usr/lib/gio\"\
+      \n  \"usr/lib/glib-2.0\"\n  \"usr/share/factory\"\n  \"usr/share/bash-completion\"\
+      \n  \"etc/sysctl.d\"\n  \"usr/etc\"\n  \"usr/share/zsh\"\n  \"usr/share/glib-2.0\"\
+      \n  \"usr/share/polkit-1\"\n  \"var/lib\"\n)\nexclude_breakpad_files=(\n  \"\
+      usr/include/breakpad\"\n  \"usr/lib/pkgconfig\"\n  \"usr/lib/pkgconfig\"\n \
+      \ \"usr/lib/libbreakpad*\"\n  \"usr/bin/sym_upload\"\n  \"usr/bin/minidump_upload\"\
+      \n  \"usr/bin/pid2md\"\n  \"usr/bin/microdump_stackwalk\"\n  \"usr/bin/dump_syms\"\
+      \n  \"usr/bin/microdump_stackwalk\"\n)\nexclude_other_files=(\n  \"usr/lib/engines/libgost.so\"\
+      \n)\nexclude_stage=(\n  \"meta\"\n  \"sbin/blkid\"\n  \"lib/systemd/system/systemd-journal-flush.service\"\
+      \n  \"lib/systemd/system/systemd-journald.service\"\n  \"etc/systemd/system.conf\"\
+      \n)\nexclude_cmake_files=(\n  \"usr/lib/cmake\"\n)\n\nif [[ \"$SOC_GROUP\" ==\
+      \ \"QEMU\" ]] ; then\n  # empty\n  exclude_udev_files=()\nelif [[ \"$SOC_GROUP\"\
+      \ == \"MTK24\" ]] ; then\n  exclude_udev_files=(\n    \"etc/udev\"\n    \"lib/udev\"\
+      \n  )\nelse\n  exclude_udev_files=(\n    \"bin/udevadm\"\n    \"etc/udev\"\n\
+      \    \"lib/systemd/system/sockets.target.wants/systemd-udev*\"\n    \"lib/systemd/system/sysinit.target.wants/systemd-udev*\"\
+      \n    \"lib/systemd/system/systemd-udev*\"\n    \"lib/systemd/systemd-udevd\"\
+      \n    \"lib/udev\"\n  )\nfi\n\nexclude_devtools_files=(\n    \"usr/devtools/*\"\
+      \n  )\n\nif  [[ \"$SOC_GROUP\" == QEMU || \"$SOC_GROUP\" == MTK20 || \"$SOC_GROUP\"\
+      \ == MTK24 ]]; then\n  exclude_pipewire_files=(\n  )\nelse\n  exclude_pipewire_files=(\n\
+      \    \"usr/bin/wpexec\"\n    \"usr/bin/wpctl\"\n    \"usr/bin/wireplumber\"\n\
+      \    \"usr/bin/pipewire*\"\n    \"usr/bin/spa-*\"\n    \"usr/lib/wireplumber-*\"\
+      \n    \"usr/lib/pipewire-*\"\n    \"usr/lib/spa-*\"\n    \"usr/lib/libpipewire-*\"\
+      \n    \"usr/lib/libwireplumber-*\"\n    \"usr/share/pipewire\"\n    \"usr/share/wireplumber\"\
+      \n    \"usr/share/spa-*\"\n    \"usr/lib/systemd/user\"\n    \"etc/selinux/targeted/contexts/files/pipewire_squash_contexts\"\
+      \n    \"etc/selinux/targeted/contexts/files/wireplumber_squash_contexts\"\n\
+      \  )\nfi\n\nif [[ \"$SOC_GROUP\" == QEMU || \"$SOC_GROUP\" == MTK20 || \"$SOC_GROUP\"\
+      \ == MTK24 ]]; then\n  exclude_bluez_files=(\n  )\nelse\n  exclude_bluez_files=(\n\
+      \    \"usr/lib/libfdk-aac*\"\n    \"usr/lib/liblc3*\"\n    \"usr/lib/libsbc*\"\
+      \n    \"usr/bin/btmon\"\n    \"usr/libexec/bluetooth\"\n    \"usr/share/bluetooth\"\
+      \n    \"usr/share/dbus-1/system.d/bluetooth.conf\"\n    \"usr/lib/libbluetooth*\"\
+      \n    \"usr/lib/libfdk-aac*\"\n    \"usr/lib/liblc3*\"\n    \"usr/lib/libsbc*\"\
+      \n    \"usr/lib/systemd/user\"\n    \"usr/bin/netflcli\"\n    \"usr/lib/libbtserver.so\"\
+      \n    \"usr/lib/libbluetooth_wrapper.so\"\n  )\nfi\n\nprime_sysroot=\"rsync\
+      \ . $SNAPCRAFT_PRIME -a\"\n\nfor exclude_path in \"${exclude_toolchain_files[@]}\"\
+      \ \\\n                    \"${exclude_breakpad_files[@]}\" \\\n            \
+      \        \"${exclude_other_files[@]}\" \\\n                    \"${exclude_stage[@]}\"\
+      \ \\\n                    \"${exclude_udev_files[@]}\" \\\n                \
+      \    \"${exclude_cmake_files[@]}\" \\\n                    \"${exclude_sysroot_files[@]}\"\
+      \ \\\n                    \"${exclude_devtools_files[@]}\" \\\n            \
+      \        \"${exclude_bluez_files[@]}\" \\\n                    \"${exclude_pipewire_files[@]}\"\
+      \ndo\n  prime_sysroot+=\" --exclude='${exclude_path}'\"\ndone\n\npushd $VIZIO_SYSROOT_DIR\n\
+      \  eval $prime_sysroot\npopd\n"
+    plugin: nil
+summary: ViziOS Filesystem
+version: '1.0'

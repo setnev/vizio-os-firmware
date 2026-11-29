@@ -1,0 +1,68 @@
+architectures:
+- build-on: amd64
+  run-on: armhf
+base: core20
+confinement: strict
+description: 'Storage server for ViziOS
+
+  '
+grade: devel
+name: vizio-app-storaged
+parts:
+  libgcrypt:
+    after:
+    - libgpg-error
+    autotools-configure-parameters:
+    - --prefix=/app/usr
+    - --host=arm-linux-gnueabihf
+    - --target=arm-linux-gnueabihf
+    - --with-gpg-error-prefix=$SNAPCRAFT_STAGE/app/usr
+    - --enable-static
+    - --disable-doc
+    build-environment:
+    - CC: arm-linux-gnueabihf-clang
+    - CXX: arm-linux-gnueabihf-clang++
+    - CFLAGS: $CFLAGS -I$SNAPCRAFT_STAGE/app/usr/include -g
+    - LDFLAGS: $LDFLAGS -L$SNAPCRAFT_STAGE/app/usr/lib -L$VIZIO_SYSROOT_DIR/lib -Wl,--undefined-version
+    override-build: 'autoreconf --force
+
+      snapcraftctl build
+
+      '
+    plugin: autotools
+    prime:
+    - app/usr/lib/*.so*
+    source: external/libgcrypt
+    source-checksum: sha256/df0350c1842e12c9ee366704b34e930bbae13f1bfa90b50161c9bdf9f93709a3
+    source-type: local
+    stage:
+    - -app/usr/lib/*.la
+  libgpg-error:
+    autotools-configure-parameters:
+    - --prefix=/app/usr
+    - --host=arm-linux-gnueabihf
+    - --target=arm-linux-gnueabihf
+    - --enable-static
+    - --disable-doc
+    - --disable-tests
+    - --disable-languages
+    build-environment:
+    - CC: arm-linux-gnueabihf-clang
+    - CXX: arm-linux-gnueabihf-clang++
+    - CFLAGS: $CFLAGS -g -I$VIZIO_SYSROOT_DIR/usr/include
+    - LDFLAGS: $LDFLAGS -L$VIZIO_SYSROOT_DIR/usr/lib
+    override-build: 'autoreconf --force
+
+      snapcraftctl build
+
+      '
+    plugin: autotools
+    prime:
+    - app/usr/lib/*.so*
+    source: external/libgpg-error
+    source-checksum: sha256/a229b12344ebdcf0a17533f70ddde8c4473f9f914b7c07eee108d34c72a319e9
+    source-type: local
+    stage:
+    - -app/usr/lib/*.la
+summary: VZ storage daemon
+version: '1.0'

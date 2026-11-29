@@ -1,0 +1,36 @@
+{
+  "filename": "mg1359-86.920.9.3-2F.utv",
+  "size": 533808696,
+  "sha256": "ea0b66768ee6ba8a4ca06e0aaf7a3b2722b2ec7fa0c92c35d1187443938cc0c7",
+  "manifest_bytes": 7348,
+  "claims": {
+    "sub": "86.920.9.3-2F",
+    "upn": "86.920.9.3-2F",
+    "opd": "00199D1359",
+    "upf": "mt5586_upgrade_image_ota.pkg",
+    "siz": 533799712,
+    "blk": 5242880,
+    "aud": [
+      "86.804.21.3-1",
+      "86.804.31.3-1",
+      "86.804.31.3-3",
+      "86.900.61.1-1",
+      "86.804.43.2-2",
+      "86.900.61.1-6"
+    ],
+    "hsh": "6EBF146455F4AE80FA7F484D100E872DAD28263367F278764BAFC52289F5B14A"
+  },
+  "signed_metadata": {
+    "algorithm": "RS512",
+    "signature_verified_with_embedded_signer": true,
+    "signer_subject": "CN=updates.support.supportview.com,OU=2,OU=Token Signing,OU=Services,O=Qterics Inc.,C=US",
+    "signer_verified_with_embedded_issuer": true,
+    "issuer_subject": "CN=Production CA-1,OU=Services,O=Qterics Inc.,C=US",
+    "independent_root_validated": false
+  },
+  "encoded_body": {
+    "offset": 7352,
+    "bytes": 533801344,
+    "sha256": "a6178fabfcf8d41c760af6d028adc9914779494d13beaccb691fcfb2df51c41b"
+  }
+}

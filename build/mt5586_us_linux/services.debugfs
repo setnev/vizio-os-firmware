@@ -1,0 +1,6 @@
+write lib/systemd/system/systemd-journald.service /lib/systemd/system/systemd-journald.service
+write lib/systemd/system/systemd-journal-flush.service /lib/systemd/system/systemd-journal-flush.service
+write lib/systemd/systemd-network-generator /lib/systemd/systemd-network-generator
+set_inode_field /lib/systemd/systemd-network-generator mode 0100755
+mkdir /etc/systemd/journald.conf.d
+write journald-volatile.conf /etc/systemd/journald.conf.d/50-development.conf

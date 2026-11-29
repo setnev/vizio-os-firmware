@@ -1,0 +1,25 @@
+DTB SHA-256 f5a52288e126682b87d02df06bcb1e997be62cf5ba07c1287913a78b36bfb93a
+Root model MediaTek MT5896
+Root compatible mediatek,mt5896
+Reference kernel command line console=ttyS0,38400 root=/dev/mmcblk0p4 rootfstype=ext4 rootflags=noblock_validity rw rootwait init=/init LX_MEM=0x11D00000 EMAC_MEM=0x00100000 DRAM_LEN=0x40000000 LX_MEM2=0x43000000,0x1B500000 BOOT_MODE=EMMC FLASH_TYPE=EMMC ignore_loglevel earlycon
+Panel entry /video_out/panel_info 8K60_PANEL_32LANE
+Panel entry /video_out/panel_info_7680x4320_50 8K50_PANEL_32LANE
+Panel entry /video_out/panel_info_7680x4320_48 8K48_PANEL_32LANE
+Panel entry /video_out/panel_info_3840x2160_120 4K120_PANEL_16LANE
+Panel entry /video_out/panel_info_3840x2160_100 4K100_PANEL_16LANE
+Panel entry /video_out/panel_info_3840x2160_96 4K96_PANEL_16LANE
+Panel entry /ext_video_out/panel_info SONY BE
+Panel entry /ext_video_out/timing_info_4k50 SONY BE 4k 50
+Panel entry /ext_video_out/timing_info_4k48 SONY BE 4k 48
+Panel entry /ext_video_out/timing_info_4k120 SONY BE 4k 120
+Panel entry /ext_video_out/timing_info_4k100 SONY BE 4k 100
+Panel entry /ext_video_out/timing_info_4k96 SONY BE 4k 96
+Panel entry /graphic_out/panel_info GFX output
+Panel entry /graphic_out/loadfw-timing-info GFX output
+
+Input: Firmware/release.tar.gz, release/kernel/mixed/mtktv-modules/arch/arm/boot/dts/mediatek/mt5896.dts.
+Compiled without a board overlay using the release's built dtc, symbol support (-@),
+and the mtktv-modules and kernel include trees. Compilation succeeded with device-tree
+warnings. An independent fdtget read of /chosen confirmed the init argument.
+The public ViziOS filesystem does not contain /init. The reference command line may
+be replaced or extended by the bootloader on a retail unit.

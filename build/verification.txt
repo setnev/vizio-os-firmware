@@ -1,0 +1,81 @@
+GPL component archive and offline filesystem checks
+
+./rootfs.ext2 617923584 db033a0dcc00f9900166a6451789f4584eb34728fb0383efad22564b3f6d4482
+./vizio-app-storaged_1.0_armhf.snap 950272 dc9869cd8a3ac0ba70ff33e70c966f4f982c6917fc5e53e31159b2d3f40d4c5c
+ViziOS.tar.gz 252933125 5cc7fa4a01e2b3989059004e0d6300e2b300e95d367541753ca499f96cb2d557
+Pass 1: Checking inodes, blocks, and sizes
+Pass 2: Checking directory structure
+Pass 3: Checking directory connectivity
+Pass 4: Checking reference counts
+Pass 5: Checking group summary information
+rootfs.ext2: 714/37888 files (5.0% non-contiguous), 514159/603441 blocks
+
+127.0.0.1 localhost
+::1 localhost ip6-localhost ip6-loopback
+127.0.0.1 tiles.springserve.com tiles.springserve.com.
+::1 tiles.springserve.com tiles.springserve.com.
+127.0.0.1 control2.tvinteractive.tv control2.tvinteractive.tv.
+::1 control2.tvinteractive.tv control2.tvinteractive.tv.
+
+name: vizio-app-storaged
+version: '1.0'
+summary: VZ storage daemon
+description: 'Storage server for ViziOS
+
+  '
+architectures:
+- armhf
+base: core20
+confinement: strict
+grade: devel
+
+drwxr-xr-x root/root                38 2026-11-28 22:32 squashfs-root
+drwxr-xr-x root/root                26 2026-11-28 22:32 squashfs-root/app
+drwxr-xr-x root/root                26 2026-11-28 22:32 squashfs-root/app/usr
+drwxr-xr-x root/root               163 2026-11-28 22:32 squashfs-root/app/usr/lib
+lrwxrwxrwx root/root                19 2026-11-28 22:32 squashfs-root/app/usr/lib/libgcrypt.so -> libgcrypt.so.20.5.0
+lrwxrwxrwx root/root                19 2026-11-28 22:32 squashfs-root/app/usr/lib/libgcrypt.so.20 -> libgcrypt.so.20.5.0
+-rwxr-xr-x root/root           2774176 2026-11-28 22:32 squashfs-root/app/usr/lib/libgcrypt.so.20.5.0
+lrwxrwxrwx root/root                22 2026-11-28 22:31 squashfs-root/app/usr/lib/libgpg-error.so -> libgpg-error.so.0.29.0
+lrwxrwxrwx root/root                22 2026-11-28 22:31 squashfs-root/app/usr/lib/libgpg-error.so.0 -> libgpg-error.so.0.29.0
+-rwxr-xr-x root/root            406036 2026-11-28 22:31 squashfs-root/app/usr/lib/libgpg-error.so.0.29.0
+drwxr-xr-x root/root                32 2026-11-28 22:32 squashfs-root/meta
+-rw-r--r-- root/root               181 2026-11-28 22:32 squashfs-root/meta/snap.yaml
+
+init absent
+sbin/init absent
+etc/inittab absent
+usr/lib/systemd/systemd absent
+lib/systemd/systemd -rwxr-xr-x 4544472
+lib/ld-linux-armhf.so.3 -rwxr-xr-x 1339268
+etc/nsswitch.conf absent
+bin/sh absent
+bin/busybox absent
+sbin/mke2fs -rwxr-xr-x 385156
+etc/hosts -rw-r--r-- 285
+libmi.so []
+libdrvSYS.so []
+liblinux.so []
+libiniparser.so []
+inscape_acr []
+start-inscape_acr.sh []
+
+ARM user-mode tests on a temporary extraction of rootfs.ext2
+The test ran as UID/GID 65534 in a chroot with a private network namespace.
+Only the static QEMU emulator and a release-toolchain-built getaddrinfo test program were added to the temporary copy.
+The test used the image-provided loader, libraries and etc/hosts, with no additional resolver configuration.
+The temporary copy had no procfs or devtmpfs mounted.
+
+control2.tvinteractive.tv v4 0 {'127.0.0.1'} 
+control2.tvinteractive.tv v6 0 {'::1'} 
+tiles.springserve.com v4 0 {'127.0.0.1'} 
+tiles.springserve.com v6 0 {'::1'} 
+tiles.springserve.com. v4 0 {'127.0.0.1'} 
+tiles.springserve.com. v6 0 {'::1'} 
+localhost v4 0 {'127.0.0.1'} 
+localhost v6 0 {'::1'} 
+/lib/systemd/systemd --version 0 systemd 250 (250)
++PAM +AUDIT +SELINUX -APPARMOR -IMA -SMACK -SECCOMP -GCRYPT -GNUTLS +OPENSSL -ACL +BLKID -CURL -ELFUTILS -FIDO2 -IDN2 -IDN -IPTC -KMOD -LIBCRYPTSETUP -LIBFDISK +PCRE2 -PWQUALITY -P11KIT -QRENCODE -BZIP2 -LZ4 -XZ -ZLIB -ZSTD -BPF_FRAMEWORK -XKBCOMMON -UTMP +SYSVINIT default-hierarchy=unified Failed to determine current OOM score adjustment value, ignoring: No such file or directory
+/sbin/e2fsck -V 0  ERROR: Couldn't open /dev/null (No such file or directory)
+e2fsck 1.46.2 (28-Feb-2021)
+	Using EXT2FS Library version 1.46.2, 28-Feb-2021

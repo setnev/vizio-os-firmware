@@ -1,0 +1,104 @@
+Offline MediaTek display library check, 2026-11-28
+
+Consumer: the libmi.so bundled for ACR in the 5586L release.
+Source-built parser: Firmware/release.tar.gz, release/misdk/mixed/iniparser.
+The library used the supplied ARM GCC 10.2.1 toolchain and unmodified component Makefile.
+All seven iniparser_* imports were present. A small ARM program exercised load, find_entry,
+getint, getunsignedint, getstring, setstring and freedict using an ordinary INI fixture.
+Result: all seven passed with the built filesystem's ARM runtime under QEMU.
+
+Additional candidates: directfb_1.4.2/1.4.2/DependencyLib/ARM/phy_64bits_pack_c4tv.tar.gz
+inside Firmware/release.tar.gz. Candidate ELF files use the ARM hard-float ABI.
+
+SHA-256 values
+60c9458974913489a0d6463f544ea40272ee2cfb011e6c45da56e0b1b760a15a  consumer libmi.so
+e98eb45a6cefd142e42abdb5f4e867210ad24b1b83a133a8eca48c465c841ac6  rebuilt libiniparser.so
+52eb9d5c9b288297b2c4bf5f8ca9df7c9367d6e97e653d185928647ac5174668  ./lib/utopia/libdrvSYS.so
+e9f75f8409b4f5bc79c549820661db97320b7e94aee6e300d961a322fe5cb3aa  ./lib/utopia/liblinux.so
+21537b401b83515ffa115710b3036e8c7034aab7c1b4679609f9a6a0e1b4acca  ./lib/libfreetype.so (SONAME libfreetype.so.6)
+
+ELF loader tests. The temporary copy of rootfs.ext2 contained QEMU and the listed test
+inputs. Tests ran in a chroot as uid/gid 65534 with a private network and no device mounts.
+The baseline made only the consumer visible. The candidate check exposed all five inputs
+in the same temporary directory. Loader tracing and eager relocation ran without starting
+the TV application or initializing any hardware.
+
+loader-baseline.log
+/<test-dir>/libmi.so: error while loading shared libraries: libiniparser.so: cannot open shared object file: No such file or directory
+
+loader-candidate.log
+	linux-vdso.so.1 (0x40801000)
+	libpthread.so.0 => /lib/libpthread.so.0 (0x40940000)
+	libiniparser.so => /<test-dir>/libiniparser.so (0x40960000)
+	libdrvSYS.so => /<test-dir>/libdrvSYS.so (0x40976000)
+	liblinux.so => /<test-dir>/liblinux.so (0x409b2000)
+	libfreetype.so.6 => /<test-dir>/libfreetype.so.6 (0x40ad0000)
+	libgcc_s.so.1 => /lib/libgcc_s.so.1 (0x40b40000)
+	libc.so.6 => /lib/libc.so.6 (0x40b70000)
+	/lib/ld-linux-armhf.so.3 (0x00400000)
+	librt.so.1 => /lib/librt.so.1 (0x40c90000)
+
+loader-relocations.log
+	linux-vdso.so.1 (0x40801000)
+	libpthread.so.0 => /lib/libpthread.so.0 (0x40940000)
+	libiniparser.so => /<test-dir>/libiniparser.so (0x40960000)
+	libdrvSYS.so => /<test-dir>/libdrvSYS.so (0x40976000)
+	liblinux.so => /<test-dir>/liblinux.so (0x409b2000)
+	libfreetype.so.6 => /<test-dir>/libfreetype.so.6 (0x40ad0000)
+	libgcc_s.so.1 => /lib/libgcc_s.so.1 (0x40b40000)
+	libc.so.6 => /lib/libc.so.6 (0x40b70000)
+	/lib/ld-linux-armhf.so.3 (0x00400000)
+	librt.so.1 => /lib/librt.so.1 (0x40c90000)
+undefined symbol: MDrv_AUTH_IPCheck	(/<test-dir>/liblinux.so)
+undefined symbol: MApi_VDEC_EX_GetControl	(/<test-dir>/liblinux.so)
+undefined symbol: MApi_VDEC_EX_SetControl	(/<test-dir>/liblinux.so)
+undefined symbol: MApi_VDEC_EX_GetActiveCodecType	(/<test-dir>/liblinux.so)
+undefined symbol: MApi_VDEC_EX_GetDispInfo	(/<test-dir>/liblinux.so)
+undefined symbol: MApi_VDEC_EX_GetControl	(/<test-dir>/libdrvSYS.so)
+undefined symbol: MApi_VDEC_EX_SetControl	(/<test-dir>/libdrvSYS.so)
+undefined symbol: MApi_VDEC_EX_GetActiveCodecType	(/<test-dir>/libdrvSYS.so)
+undefined symbol: MApi_VDEC_EX_GetDispInfo	(/<test-dir>/libdrvSYS.so)
+undefined symbol: MDrv_AUTH_IPCheck	(/<test-dir>/libdrvSYS.so)
+
+The loader found all named libraries in the candidate test. Five distinct imports across
+the two C4TV driver libraries remained unresolved under eager relocation. Compatibility
+with the retail ABI, display hardware, and panel initialization remains unverified.
+
+Follow-up with the unmodified video, demultiplexer and JPEG libraries from
+the same C4TV archive. The original candidate set reproduced the five missing
+imports. libapiVDEC.so and libdrvIPAUTH.so provided those symbols. libapiVDEC.so
+declares libapiDMX.so and also imports JPEG symbols provided by libapiJPEG.so.
+
+a60e192f0c6ae6cf75debef0be462fa84fba02fc217cbbfae89b4b18895e3ac5  libapiDMX.so
+3bb790ec0c79e2b1a2b8aee66b47371e90d9b2409b8c20f534e479fe44973576  libapiJPEG.so
+1e116029b36a22971f67cb27d9cec7f75e20c8b92156519d5a1a40525b0a7009  libapiVDEC.so
+e376518eb500b0a26a6471b0c449b3c094b8b9ba0b9d475c2056500aecff5c0d  libdrvIPAUTH.so
+
+An ARM test executable linked libmi, libapiVDEC, libdrvIPAUTH and libapiJPEG
+as ordinary dependencies. The ViziOS loader ran it with LD_BIND_NOW=1. It
+looked up three functions by name and did not call any of them. Exit code 0.
+MI_DISP_Init present
+MI_DISPOUT_PanelGetAttr present
+MI_INPUTSRC_Init absent
+
+The vendor libraries emitted coverage-file write warnings in this isolated,
+unprivileged test. A coverage path includes Marley_ClangUser. The 5586L
+reference board recipe names the merak family. A successful symbol resolution
+does not establish runtime compatibility or physical HDMI input or output.
+
+Lower-level input and display-scaler interface in the same C4TV archive
+e390df9c245b978b00362d539dac4ffb880b5481bffe5e9fabc4734bdad0c52a  libapiXC.so
+b6abf088cbb4eceb10f65f82a9e46f380f7e6746387ea104d311755370737f33  libapiPNL.so
+a45f62075e41ff100470f87473784218b7deaf92922a80078e3b8c41839061cb  libdrvMVOP.so
+4224a10a4e19e1c4eadfc0c5a169399caae2e1bf6f84736a7ff93a672004fb58  libapiGFX.so
+4c820aae21b479b6111e9e71f50eb21aeec9ed9fc7a1256874fc0cbf4a6f4b53  libapiGOP.so
+
+With these five libraries added, eager relocation succeeded for the scaler
+and its dependencies. A separately linked ARM executable ran with the guest's
+LD_BIND_NOW=1 and looked up the following functions without calling them.
+MApi_XC_Init present
+MApi_XC_SetInputSource present
+MApi_XC_SetWindow present
+MDrv_HDMI_Get_PollingStatus present
+MI_DISPOUT_PanelGetAttr present
+Exit code 0. The vendor libraries emitted coverage-file diagnostics.

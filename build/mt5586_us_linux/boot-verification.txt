@@ -1,0 +1,61 @@
+ARM kernel and userspace boot verification, 2026-11-28
+
+Target tested: QEMU 4.2 ARM virt, Cortex-A15, 1536 MiB, no network devices or TV hardware.
+Kernel: same uncompressed bytes in the reference uImage and emulator-only U-Boot wrapper.
+The emulator wrapper only adapted the legacy header for virtual RAM. Both headers and data CRCs passed.
+The QEMU-provided virtual board description and RAM disk replaced the physical TV board and eMMC.
+The first raw Image invocation produced no serial output before its timeout. The virtual-address
+wrapper produced the boot evidence below. No first-boot writes were saved into the input image.
+
+Source-built privacy rootfs (original component bundle, mounted read-only):
+[    0.000000][    T0] Linux version 5.15.167 (root@53acaa9f3b17) (Android (8508608, based on r450784e) clang version 14.0.7 (https://android.googlesource.com/toolchain/llvm-project 4c603efb0cca074e9238af8b4106c30add4418f6), LLD 14.0.7) #1 SMP PREEMPT Sat Nov 28 22:41:11 UTC 2026
+[   87.816377][    T1] VFS: Mounted root (ext4 filesystem) readonly on device 1:0.
+[   87.825726][    T1] devtmpfs: error mounting -2
+[   88.161667][    T1] Run /init as init process
+[   88.169097][    T1] Kernel panic - not syncing: Requested init /init failed (error -2).
+
+First development boot (same ext2 with startup.debugfs applied, mounted read/write on the guest RAM disk).
+Filesystem SHA-256  3c866e75d615de8df0e5ab9d982005861ec8cfdf6ac62b1c40f9614f7f45ab04
+Gzip SHA-256        26a6131ed09e8f5b0e067ba7320ed46a84e1ee8a38e9027e4a892fb200c14fa7
+[    0.000000][    T0] Linux version 5.15.167 (root@53acaa9f3b17) (Android (8508608, based on r450784e) clang version 14.0.7 (https://android.googlesource.com/toolchain/llvm-project 4c603efb0cca074e9238af8b4106c30add4418f6), LLD 14.0.7) #1 SMP PREEMPT Sat Nov 28 22:41:11 UTC 2026
+[   82.809933][    T1] VFS: Mounted root (ext4 filesystem) on device 1:0.
+[   82.825588][    T1] devtmpfs: mounted
+[   83.179135][    T1] Run /init as init process
+systemd 250 running in system mode (+PAM +AUDIT +SELINUX -APPARMOR -IMA -SMACK -SECCOMP -GCRYPT -GNUTLS +OPENSSL -ACL +BLKID -CURL -ELFUTILS -FIDO2 -IDN2 -IDN -IPTC -KMOD -LIBCRYPTSETUP -LIBFDISK +PCRE2 -PWQUALITY -P11KIT -QRENCODE -BZIP2 -LZ4 -XZ -ZLIB -ZSTD -BPF_FRAMEWORK -XKBCOMMON -UTMP +SYSVINIT default-hierarchy=unified)
+Detected architecture arm.
+Failed to populate /etc with preset unit settings, ignoring: File exists
+[FAILED] Failed to listen on Journal Audit Socket.
+[FAILED] Failed to listen on Journal Socket (/dev/log).
+[FAILED] Failed to listen on Journal Socket.
+[FAILED] Failed to start Generate n…nits from Kernel command line.
+System is tainted: var-run-bad
+[  OK  ] Reached target Multi-User System.
+[  OK  ] Reached target Graphical Interface.
+Startup finished in 1min 23.738s (kernel) + 30.165s (userspace) = 1min 53.903s.
+
+Graphical Interface is a systemd target. These serial logs do not demonstrate a display, HDMI,
+a TV launcher, on-device privacy behavior, or a retail firmware installation. The three journal
+sockets and the kernel-command-line network configuration generator reported failures.
+
+Current development image, after restoring the missing startup components
+Expanded ext2 SHA-256  486e1786868f95e70f0e9ccdfdac540a1820ae7335d5edf1520fe267d45eb95d
+Gzip SHA-256           808d92f0302a6d3c9fcd844b23bf0ef586e01589e7e14df9a40d52157075caa9
+
+The ViziOS build's systemd install tree supplied both journal service units and the
+ARM network-unit generator. Their SHA-256 hashes in the ext2 image match the build inputs.
+The development configuration sets Storage=volatile and ForwardToSyslog=no.
+e2fsck -fn completed all five passes. The hosts file still contains the two loopback overrides.
+The test used the same kernel and virtual hardware as the first development boot.
+
+SELinux:  Could not open policy file <= /etc/selinux/targeted/policy/policy.33:  No such file or directory
+Failed to populate /etc with preset unit settings, ignoring: File exists
+[  OK  ] Listening on Journal Audit Socket.
+[  OK  ] Listening on Journal Socket (/dev/log).
+[  OK  ] Listening on Journal Socket.
+[  OK  ] Finished Generate network units from Kernel command line.
+[  OK  ] Started Journal Service.
+[  OK  ] Finished Flush Journal to Persistent Storage.
+System is tainted: var-run-bad
+[  OK  ] Reached target Multi-User System.
+[  OK  ] Reached target Graphical Interface.
+Startup finished in 1min 35.503s (kernel) + 33.599s (userspace) = 2min 9.103s.
